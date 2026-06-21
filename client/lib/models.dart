@@ -46,9 +46,38 @@ class CommandModel extends Model {
         regexes = fields[2] as StateList<RegexModel>;
 }
 
+class RoutineModel extends Model {
+  Primitive<String> name;
+  Primitive<String> commandName;
+  Primitive<String> time;
+  StateList<Primitive<String>> args;
+
+  static final List<StateFieldType> Fields = [
+    StateFieldType<StatePrimitive<String>>("name", stringType),
+    StateFieldType<StatePrimitive<String>>("commandName", stringType),
+    StateFieldType<StatePrimitive<String>>("time", stringType),
+    StateFieldType<StateList<Primitive<String>>>(
+        "args", StateListType<StatePrimitive<String>>(stringType),
+        defaultValue: () => []),
+  ];
+
+  static final StateModelType<RoutineModel> Type = StateModelType<RoutineModel>(
+    "RoutineModel",
+    RoutineModel.Fields,
+    constructor: RoutineModel.fromFields,
+  );
+
+  RoutineModel.fromFields(super.fields, super.type)
+      : name = fields[0] as Primitive<String>,
+        commandName = fields[1] as Primitive<String>,
+        time = fields[2] as Primitive<String>,
+        args = fields[3] as StateList<Primitive<String>>;
+}
+
 class AppState extends Model {
   StateList<CommandModel> commands;
   StateList<Primitive<String>> addresses;
+  StateList<RoutineModel> routines;
 
   // boilerplate
   static final List<StateFieldType> Fields = [
@@ -62,6 +91,11 @@ class AppState extends Model {
       StateListType<StatePrimitive<String>>(stringType),
       defaultValue: () => ["192.168.2.229:8765"],
     ),
+    StateFieldType<StateList<RoutineModel>>(
+      "routines",
+      StateListType<RoutineModel>(RoutineModel.Type),
+      defaultValue: () => [],
+    ),
   ];
 
   static final StateModelType<AppState> modelType = StateModelType<AppState>(
@@ -72,5 +106,6 @@ class AppState extends Model {
 
   AppState.fromFields(super.fields, super.type)
       : commands = fields[0] as StateList<CommandModel>,
-        addresses = fields[1] as StateList<Primitive<String>>;
+        addresses = fields[1] as StateList<Primitive<String>>,
+        routines = fields[2] as StateList<RoutineModel>;
 }

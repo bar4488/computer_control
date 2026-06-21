@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:client/models.dart';
 import 'package:path_provider/path_provider.dart';
 
-const String currentStateVersion = "1.2";
+const String currentStateVersion = "1.3";
 
 Map<String?, Migration> migrations = {
   "1.0": Migration(
@@ -31,6 +31,15 @@ Map<String?, Migration> migrations = {
       if (addr != null) {
         oldState["addresses"] = [addr];
       }
+      return oldState;
+    },
+  ),
+  "1.2": Migration(
+    description: "add routines",
+    startVersion: "1.2",
+    endVersion: "1.3",
+    doMigration: (oldState) {
+      oldState["routines"] = [];
       return oldState;
     },
   ),
@@ -71,7 +80,8 @@ Future initAppState() async {
             },
           ],
         }
-      ]
+      ],
+      "routines": [],
     };
   }
   while (stateJson["version"] != currentStateVersion) {
